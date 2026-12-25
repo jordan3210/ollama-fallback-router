@@ -1,0 +1,54 @@
+{
+  "name": "Ollama Starter Router (Free)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ollama-chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "starter-webhook",
+      "name": "Prompt Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ollama:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'qwen3:4b', stream: false, messages: [{ role: 'user', content: $json.body.prompt || 'Hello!' }] }) }}",
+        "options": {}
+      },
+      "id": "starter-ollama",
+      "name": "Local Ollama Chat",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { answer: $json.message.content, cost_usd: 0 } }}",
+        "options": {}
+      },
+      "id": "starter-respond",
+      "name": "Return Free Answer",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Prompt Webhook": {
+      "main": [[{"node": "Local Ollama Chat", "type": "main", "index": 0}]]
+    },
+    "Local Ollama Chat": {
+      "main": [[{"node": "Return Free Answer", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {"executionOrder": "v1"}
+}
